@@ -994,7 +994,7 @@ body:not(.z) #login-screen .login-card{border:1px solid rgba(255,215,120,.28);bo
     </div>
   </div>
   <div class="lg-foot">
-    <div class="login-version">ver. 2.1.8</div>
+    <div class="login-version">ver. 2.1.9</div>
     <div class="lg-support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Υποστήριξη:</span><a href="tel:+306970065700">+30 6970065700</a></div>
   </div>
 </div>
@@ -1260,10 +1260,10 @@ body:not(.z) #login-screen .login-card{border:1px solid rgba(255,215,120,.28);bo
             </div>
           </div>
         </div>
-        <div class="prev-item"><div class="prev-item-label">🌡️ Θερμοκρασία</div><div class="prev-item-val" id="prev-temp">—</div><div class="prev-item-time" id="prev-temp-time"></div></div>
-        <div class="prev-item"><div class="prev-item-label">💧 Υγρασία</div><div class="prev-item-val" id="prev-hum">—</div><div class="prev-item-time" id="prev-hum-time"></div></div>
-        <div class="prev-item"><div class="prev-item-label">🔋 Μπαταρία</div><div class="prev-item-val" id="prev-bat">—</div><div class="prev-item-time" id="prev-bat-time"></div></div>
-        <div class="prev-item"><div class="prev-item-label">📶 Σήμα</div><div class="prev-item-val" id="prev-sig">—</div><div class="prev-item-time" id="prev-sig-time"></div></div>
+        <div class="prev-item"><div class="prev-item-label">🌡️ Θερμοκρασία</div><div style="display:flex;align-items:center;gap:6px;"><div class="prev-item-val" id="prev-temp">—</div><span class="trend-arrow" id="prev-arrow-temp" style="font-size:14px;"></span></div><div class="prev-item-time" id="prev-temp-time"></div></div>
+        <div class="prev-item"><div class="prev-item-label">💧 Υγρασία</div><div style="display:flex;align-items:center;gap:6px;"><div class="prev-item-val" id="prev-hum">—</div><span class="trend-arrow" id="prev-arrow-hum" style="font-size:14px;"></span></div><div class="prev-item-time" id="prev-hum-time"></div></div>
+        <div class="prev-item"><div class="prev-item-label">🔋 Μπαταρία</div><div style="display:flex;align-items:center;gap:6px;"><div class="prev-item-val" id="prev-bat">—</div><span class="trend-arrow" id="prev-arrow-bat" style="font-size:14px;"></span></div><div class="prev-item-time" id="prev-bat-time"></div></div>
+        <div class="prev-item"><div class="prev-item-label">📶 Σήμα</div><div style="display:flex;align-items:center;gap:6px;"><div class="prev-item-val" id="prev-sig">—</div><span class="trend-arrow" id="prev-arrow-sig" style="font-size:14px;"></span></div><div class="prev-item-time" id="prev-sig-time"></div></div>
       </div>
     </div>
     <div class="chart-card">
@@ -1363,7 +1363,7 @@ body:not(.z) #login-screen .login-card{border:1px solid rgba(255,215,120,.28);bo
       <div class="info-row"><span class="info-row-label">TS id :</span><span class="info-row-val" id="info-tsid">—</span></div>
       <div class="info-row"><span class="info-row-label">sim S/N :</span><span class="info-row-val" id="info-sim">—</span></div>
       <div class="info-row"><span class="info-row-label">expired date :</span><span class="info-row-val" id="info-expired">—</span></div>
-      <div class="info-row"><span class="info-row-label">version :</span><span class="info-row-val">v2.1.8</span></div>
+      <div class="info-row"><span class="info-row-label">version :</span><span class="info-row-val">v2.1.9</span></div>
     </div>
 
     <div class="info-section-title">Ώρες Αφύπνισης Ζυγαριάς</div>
@@ -1608,11 +1608,11 @@ function animateWeightUpdate(newWeight) {
     const t = Math.min(1, (now - startTime) / duration);
     const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
     const current = startVal + (newWeight - startVal) * eased;
-    el.textContent = current.toFixed(2) + ' kg';
+    el.textContent = fmtWeightKg2(current);
     if (t < 1) {
       _weightAnimFrame = requestAnimationFrame(step);
     } else {
-      el.textContent = newWeight.toFixed(2) + ' kg';
+      el.textContent = fmtWeightKg2(newWeight);
       _lastRenderedWeight = newWeight;
       fitOneLine(el, 60, 28, 1);
     }
@@ -1989,9 +1989,17 @@ function fmtTimeOnly(iso) {
   return pad2(p.d) + '/' + pad2(p.mo) + ' ' + pad2(p.h) + ':' + pad2(p.mi);
 }
 // Μορφοποιεί τα γραμμάρια με τελεία χιλιάδων (π.χ. -30540 -> -30.540 gr)
+function fmtThousands(n) {
+  // Τελεία χιλιάδων χειροκίνητα (ανεξάρτητα από το locale της συσκευής): 1033 -> 1.033
+  return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
 function fmtSignedGrams(grams) {
   const sign = grams >= 0 ? '+' : '-';
-  return sign + Math.abs(grams).toLocaleString('el-GR') + ' gr';
+  return sign + fmtThousands(grams) + ' gr';
+}
+// Βάρος σε kg με 2 δεκαδικά και κόμμα (π.χ. 1,01 kg / 0,96 kg)
+function fmtWeightKg2(kg) {
+  return kg.toFixed(2).replace('.', ',') + ' kg';
 }
 function diffStr(val, ref) {
   if (ref === null || isNaN(val) || isNaN(ref)) return { text: '—', cls: '' };
@@ -2141,7 +2149,7 @@ function updateUI() {
   }
 
   if (prev) {
-    document.getElementById('prev-weight').textContent = parseFloat(prev.field1).toFixed(3) + ' kg';
+    document.getElementById('prev-weight').textContent = fmtWeightKg2(parseFloat(prev.field1));
     document.getElementById('prev-weight-time').textContent = fmtTimeOnly(prev.created_at);
     setConnBadge('conn-badge-prev-weight', prev);
     // Διαφορά βάρους prev vs prev-prev
@@ -2156,13 +2164,13 @@ function updateUI() {
       diffEl.style.display = 'inline';
       diffTimeEl.textContent = fmtTimeOnly(prevPrev.created_at);
       setConnBadge('conn-badge-prevprev-weight', prevPrev);
-      document.getElementById('prev-prevprev-weight').textContent = parseFloat(prevPrev.field1).toFixed(3) + ' kg';
+      document.getElementById('prev-prevprev-weight').textContent = fmtWeightKg2(parseFloat(prevPrev.field1));
       diffWrap.style.display = 'block';
       // Τρίτο προηγούμενο βάρος (allFeeds[-4])
       const p3 = allFeeds.length >= 4 ? allFeeds[allFeeds.length - 4] : null;
       const p3Wrap = document.getElementById('prev-weight-p3-wrap');
       if (p3) {
-        document.getElementById('prev-p3-weight').textContent = parseFloat(p3.field1).toFixed(3) + ' kg';
+        document.getElementById('prev-p3-weight').textContent = fmtWeightKg2(parseFloat(p3.field1));
         document.getElementById('prev-p3-weight-time').textContent = fmtTimeOnly(p3.created_at);
         setConnBadge('conn-badge-p3-weight', p3);
         p3Wrap.style.display = 'block';
@@ -2266,6 +2274,19 @@ function updateUI() {
     else                          { el.textContent = '▼'; el.className = 'trend-arrow trend-down'; }
   }
 
+  // Βέλος και στις "προηγούμενες μετρήσεις": σύγκριση της προηγούμενης τιμής με την αμέσως προηγούμενή της
+  function beforeFeed(feed, field) {
+    if (!feed) return null;
+    const idx = allFeeds.indexOf(feed);
+    for (let i = idx - 1; i >= 0; i--)
+      if (allFeeds[i][field] && allFeeds[i][field] !== '') return allFeeds[i];
+    return null;
+  }
+  function setPrevArrow(id, feed, field) {
+    const b = beforeFeed(feed, field);
+    setArrow(id, feed ? parseFloat(feed[field]) : null, b ? parseFloat(b[field]) : null);
+  }
+
   // arrow-weight αφαιρέθηκε - η διαφορά εμφανίζεται inline δίπλα στο βάρος
 
   const FM = getFieldMap();
@@ -2318,6 +2339,11 @@ function updateUI() {
   document.getElementById('prev-bat-time').textContent  = pB ? fmtTimeOnly(pB.created_at) : '';
   document.getElementById('prev-sig').textContent  = pS ? Math.round(parseFloat(pS[FM.sig])) + ' %' : '—';
   document.getElementById('prev-sig-time').textContent  = pS ? fmtTimeOnly(pS.created_at) : '';
+
+  setPrevArrow('prev-arrow-temp', pT, FM.temp);
+  setPrevArrow('prev-arrow-hum',  pH, FM.hum);
+  setPrevArrow('prev-arrow-bat',  pB, FM.bat);
+  setPrevArrow('prev-arrow-sig',  pS, FM.sig);
 
   updateTareDiff(weightNow);
   drawChart(feeds20);
